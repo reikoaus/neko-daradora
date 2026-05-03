@@ -1,0 +1,4 @@
+{
+  "buildCommand": "echo \"const CAT_API_KEY = '$CAT_API_KEY';\" > config.js",
+  "outputDirectory": "."
+}

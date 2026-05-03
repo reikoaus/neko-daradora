@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>今日のダラダラ度 🐱</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #fef9f0;
+      --card: #ffffff;
+      --text: #2d2d2d;
+      --sub: #999;
+      --accent: #ff6b6b;
+    }
+
+    body {
+      font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      text-align: center;
+      padding: 2rem 1rem 1rem;
+    }
+    header h1 { font-size: 2rem; font-weight: 900; color: var(--accent); letter-spacing: -0.5px; }
+    header p  { color: var(--sub); margin-top: 0.4rem; font-size: 0.9rem; }
+
+    .main { max-width: 480px; margin: 0 auto; padding: 1rem 1rem 3rem; }
+
+    /* ── Our cats ── */
+    .our-cats-header {
+      font-size: 1rem;
+      font-weight: 900;
+      margin-bottom: 0.8rem;
+    }
+
+    .our-cats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.7rem;
+      margin-bottom: 1.6rem;
+    }
+
+    .cat-profile {
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .cat-profile:hover { transform: scale(1.02); }
+
+    .cat-profile-imgs {
+      position: relative;
+      height: 200px;
+      background: #f0ebe0;
+      overflow: hidden;
+    }
+
+    .cat-profile-imgs img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.6s ease;
+    }
+
+    .cat-profile-imgs img.back  { opacity: 1; }
+    .cat-profile-imgs img.front { opacity: 0; }
+    .cat-profile:hover .cat-profile-imgs img.front { opacity: 1; }
+    .cat-profile:hover .cat-profile-imgs img.back  { opacity: 0; }
+
+    .cat-profile-info {
+      padding: 0.8rem;
+    }
+    .cat-profile-name {
+      font-size: 1.1rem;
+      font-weight: 900;
+      margin-bottom: 0.2rem;
+    }
+    .cat-profile-desc {
+      font-size: 0.75rem;
+      color: var(--sub);
+      line-height: 1.5;
+    }
+
+    .dara-badge {
+      display: inline-block;
+      margin-top: 0.4rem;
+      background: #fff0f0;
+      color: var(--accent);
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.2rem 0.5rem;
+      border-radius: 20px;
+    }
+
+    /* ── Divider ── */
+    .section-divider {
+      text-align: center;
+      color: var(--sub);
+      font-size: 0.8rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .section-divider::before,
+    .section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #e8e0d0;
+    }
+
+    /* ── Cat card ── */
+    .cat-card {
+      background: var(--card);
+      border-radius: 24px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      overflow: hidden;
+      margin-bottom: 1.2rem;
+    }
+
+    .cat-img-wrapper {
+      background: #f5f0e8;
+      height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .cat-img-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.3s;
+    }
+    .cat-img-wrapper .spinner {
+      font-size: 2.5rem;
+      animation: pulse 0.8s ease-in-out infinite alternate;
+    }
+    @keyframes pulse {
+      from { transform: scale(0.9); opacity: 0.6; }
+      to   { transform: scale(1.1); opacity: 1; }
+    }
+
+    .cat-actions { padding: 1.2rem; }
+
+    .next-btn {
+      width: 100%;
+      padding: 0.85rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      margin-bottom: 1.2rem;
+    }
+    .next-btn:hover  { opacity: 0.88; }
+    .next-btn:active { transform: scale(0.98); }
+
+    .rating-label {
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--sub);
+      margin-bottom: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .rating-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.4rem;
+    }
+
+    .rating-btn {
+      padding: 0.55rem 0.2rem;
+      background: #f5f5f5;
+      border: 2px solid transparent;
+      border-radius: 14px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+      line-height: 1.4;
+    }
+    .rating-btn .em  { font-size: 1.5rem; display: block; margin-bottom: 0.1rem; }
+    .rating-btn .pct { display: block; color: var(--sub); font-size: 0.68rem; }
+    .rating-btn:hover  { transform: scale(1.06); }
+    .rating-btn:active { transform: scale(0.95); }
+    .rating-btn.selected { border-color: var(--accent); background: #fff2f2; }
+
+    /* ── Result ── */
+    .result-card {
+      background: var(--card);
+      border-radius: 24px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      padding: 1.6rem 1.4rem;
+      margin-bottom: 1.4rem;
+      text-align: center;
+      display: none;
+    }
+    .result-card.show { display: block; animation: slideUp 0.3s ease; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-emoji { font-size: 3.5rem; display: block; margin-bottom: 0.4rem; }
+    .result-title { font-size: 1.5rem; font-weight: 900; color: var(--accent); margin-bottom: 0.6rem; }
+
+    .result-bar-track {
+      height: 10px;
+      background: #f0ebe0;
+      border-radius: 5px;
+      overflow: hidden;
+      margin: 0.8rem 0;
+    }
+    .result-bar-fill {
+      height: 100%;
+      border-radius: 5px;
+      background: linear-gradient(to right, #ffd93d, #ff6b6b);
+      width: 0%;
+      transition: width 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .result-pct { font-size: 0.85rem; color: var(--sub); margin-bottom: 0.5rem; }
+    .result-msg { font-size: 0.92rem; line-height: 1.7; margin-bottom: 1.1rem; }
+
+    .result-actions { display: flex; gap: 0.6rem; }
+    .save-btn, .share-btn {
+      flex: 1;
+      padding: 0.75rem;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .save-btn  { background: #6bcb77; color: #fff; }
+    .share-btn { background: #4d96ff; color: #fff; }
+    .save-btn:hover, .share-btn:hover { opacity: 0.85; }
+
+    /* ── Feed ── */
+    .feed-header {
+      font-size: 1rem;
+      font-weight: 900;
+      margin-bottom: 0.8rem;
+    }
+
+    .feed-empty {
+      text-align: center;
+      color: var(--sub);
+      background: var(--card);
+      border-radius: 16px;
+      padding: 2rem 1rem;
+      font-size: 0.88rem;
+      line-height: 1.8;
+    }
+
+    .feed-item {
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.85rem;
+      margin-bottom: 0.6rem;
+    }
+    .feed-img {
+      width: 68px;
+      height: 68px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .feed-info  { flex: 1; min-width: 0; }
+    .feed-level { font-weight: 800; color: var(--accent); margin-bottom: 0.15rem; }
+    .feed-sub   { font-size: 0.8rem; color: var(--sub); }
+
+    .clear-btn {
+      width: 100%;
+      padding: 0.6rem;
+      background: none;
+      border: 1px solid #e8e0d0;
+      border-radius: 10px;
+      color: var(--sub);
+      font-size: 0.82rem;
+      cursor: pointer;
+      margin-top: 0.4rem;
+      transition: background 0.15s;
+    }
+    .clear-btn:hover { background: #f5f5f5; }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--sub);
+      font-size: 0.78rem;
+    }
+    footer a { color: var(--sub); }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🐱 今日のダラダラ度</h1>
+  <p>猫のダラけ具合を判定してシェアしよう</p>
+</header>
+
+<main class="main">
+
+  <!-- Our cats -->
+  <div class="our-cats-header">🏠 うちの猫</div>
+  <div class="our-cats-grid">
+
+    <div class="cat-profile">
+      <div class="cat-profile-imgs">
+        <img class="back"  src="cats/IMG_6251.jpg" alt="Suki">
+        <img class="front" src="cats/IMG_5317.jpg" alt="Suki 2">
+      </div>
+      <div class="cat-profile-info">
+        <div class="cat-profile-name">🤍 Suki</div>
+        <div class="cat-profile-desc">白×グレーの甘えん坊。<br>果物柄の布団が指定席。</div>
+        <div class="dara-badge">💤 ダラダラ歴 ∞</div>
+      </div>
+    </div>
+
+    <div class="cat-profile">
+      <div class="cat-profile-imgs">
+        <img class="back"  src="cats/IMG_6320.jpg" alt="Anderson">
+        <img class="front" src="cats/IMG_5404.jpg" alt="Anderson 2">
+      </div>
+      <div class="cat-profile-info">
+        <div class="cat-profile-name">🖤 Anderson</div>
+        <div class="cat-profile-desc">渋めタビーの哲学者。<br>ソファを占領するのが得意。</div>
+        <div class="dara-badge">😏 クール系ダラけ</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section-divider">他の猫のダラダラ度も判定しよう</div>
+
+  <!-- Cat card -->
+  <div class="cat-card">
+    <div class="cat-img-wrapper" id="imgWrapper">
+      <span class="spinner">🐾</span>
+    </div>
+    <div class="cat-actions">
+      <button class="next-btn" id="nextBtn">🐱 次の猫を呼ぶ</button>
+      <div class="rating-label">この猫のダラダラ度は？</div>
+      <div class="rating-grid" id="ratingGrid">
+        <button class="rating-btn" data-level="0">
+          <span class="em">🌪️</span>全力<span class="pct">0%</span>
+        </button>
+        <button class="rating-btn" data-level="1">
+          <span class="em">🐾</span>まぁまぁ<span class="pct">25%</span>
+        </button>
+        <button class="rating-btn" data-level="2">
+          <span class="em">😏</span>ほどほど<span class="pct">50%</span>
+        </button>
+        <button class="rating-btn" data-level="3">
+          <span class="em">😴</span>ダラダラ<span class="pct">75%</span>
+        </button>
+        <button class="rating-btn" data-level="4">
+          <span class="em">💤</span>伝説<span class="pct">100%</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="result-card" id="resultCard">
+    <span class="result-emoji" id="resEmoji"></span>
+    <div class="result-title"  id="resTitle"></div>
+    <div class="result-bar-track">
+      <div class="result-bar-fill" id="resBar"></div>
+    </div>
+    <div class="result-pct"  id="resPct"></div>
+    <div class="result-msg"  id="resMsg"></div>
+    <div class="result-actions">
+      <button class="save-btn"  id="saveBtn">💾 フィードに保存</button>
+      <button class="share-btn" id="shareBtn">🔗 シェア</button>
+    </div>
+  </div>
+
+  <!-- Feed -->
+  <div class="feed-header">📋 今日のダラダラフィード</div>
+  <div id="feedList"></div>
+
+</main>
+
+<footer>
+  Powered by <a href="https://thecatapi.com" target="_blank">The Cat API</a> 🐱
+</footer>
+
+<script src="config.js"></script>
+<script>
+  const LEVELS = [
+    { emoji: '🌪️', title: '神速の猫',       pct: 0,
+      msg: 'フル回転！このエネルギー、見習いたい。もしかして犬の魂が宿っている？' },
+    { emoji: '🐾', title: 'まぁまぁ活発',   pct: 25,
+      msg: 'まずまず動いてる。偉い！でもそのうちゴロンとなりそう。' },
+    { emoji: '😏', title: 'ちょうどいい猫', pct: 50,
+      msg: 'ちょうどいいバランス。これぞ猫らしい生き様。理想的。' },
+    { emoji: '😴', title: 'かなりダラダラ', pct: 75,
+      msg: 'かなりダラダラ気味。あなたも一緒にソファで溶けてみては？' },
+    { emoji: '💤', title: '伝説のダラけ',   pct: 100,
+      msg: 'これは…伝説だ。ソファと一体化している。もはや家具。' },
+  ];
+
+  let currentImgUrl = null;
+  let selectedLevel = null;
+
+  const imgWrapper = document.getElementById('imgWrapper');
+
+  async function fetchCat() {
+    imgWrapper.innerHTML = '<span class="spinner">🐾</span>';
+    selectedLevel = null;
+    document.getElementById('resultCard').classList.remove('show');
+    document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
+
+    try {
+      const res = await fetch('https://api.thecatapi.com/v1/images/search', {
+        headers: { 'x-api-key': CAT_API_KEY }
+      });
+      if (!res.ok) throw new Error();
+      const [data] = await res.json();
+      currentImgUrl = data.url;
+
+      const img = new Image();
+      img.src = currentImgUrl;
+      img.alt = 'cat';
+      img.onload  = () => { imgWrapper.innerHTML = ''; imgWrapper.appendChild(img); };
+      img.onerror = () => { imgWrapper.innerHTML = '<span style="font-size:2.5rem">🐱</span>'; };
+    } catch {
+      imgWrapper.innerHTML = '<span style="font-size:1.2rem;color:#aaa">通信エラー 🙀</span>';
+    }
+  }
+
+  function showResult(level) {
+    const d = LEVELS[level];
+    document.getElementById('resEmoji').textContent = d.emoji;
+    document.getElementById('resTitle').textContent = d.title;
+    document.getElementById('resPct').textContent   = `ダラダラ度: ${d.pct}%`;
+    document.getElementById('resMsg').textContent   = d.msg;
+
+    const bar = document.getElementById('resBar');
+    bar.style.width = '0%';
+    requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = d.pct + '%'; }));
+
+    const card = document.getElementById('resultCard');
+    card.classList.add('show');
+    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  document.getElementById('ratingGrid').addEventListener('click', e => {
+    const btn = e.target.closest('.rating-btn');
+    if (!btn) return;
+    selectedLevel = Number(btn.dataset.level);
+    document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    showResult(selectedLevel);
+  });
+
+  document.getElementById('nextBtn').addEventListener('click', fetchCat);
+
+  document.getElementById('saveBtn').addEventListener('click', () => {
+    if (selectedLevel === null || !currentImgUrl) return;
+    const feed = JSON.parse(localStorage.getItem('daraDaraFeed') || '[]');
+    feed.unshift({ imgUrl: currentImgUrl, level: selectedLevel, time: new Date().toLocaleString('ja-JP') });
+    if (feed.length > 30) feed.pop();
+    localStorage.setItem('daraDaraFeed', JSON.stringify(feed));
+    renderFeed();
+
+    const btn = document.getElementById('saveBtn');
+    btn.textContent = '✅ 保存した！';
+    setTimeout(() => { btn.textContent = '💾 フィードに保存'; }, 2000);
+  });
+
+  document.getElementById('shareBtn').addEventListener('click', async () => {
+    if (selectedLevel === null) return;
+    const d = LEVELS[selectedLevel];
+    const text = `今日の猫のダラダラ度\n${d.emoji} ${d.title}（${d.pct}%）\n\n${d.msg}\n\n#今日のダラダラ度 #猫`;
+
+    const btn = document.getElementById('shareBtn');
+    if (navigator.share) {
+      await navigator.share({ text });
+    } else {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = '✅ コピーした！';
+      setTimeout(() => { btn.textContent = '🔗 シェア'; }, 2000);
+    }
+  });
+
+  function renderFeed() {
+    const feed = JSON.parse(localStorage.getItem('daraDaraFeed') || '[]');
+    const el = document.getElementById('feedList');
+
+    if (feed.length === 0) {
+      el.innerHTML = '<div class="feed-empty">まだ記録がないにゃ 🐱<br>猫を判定してフィードに保存しよう！</div>';
+      return;
+    }
+
+    el.innerHTML = feed.map(item => {
+      const d = LEVELS[item.level];
+      return `
+        <div class="feed-item">
+          <img class="feed-img" src="${item.imgUrl}" alt="cat" loading="lazy">
+          <div class="feed-info">
+            <div class="feed-level">${d.emoji} ${d.title}</div>
+            <div class="feed-sub">ダラダラ度 ${d.pct}%</div>
+            <div class="feed-sub">${item.time}</div>
+          </div>
+        </div>
+      `;
+    }).join('') + '<button class="clear-btn" id="clearBtn">🗑️ フィードをクリア</button>';
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      if (confirm('フィードをすべてクリアする？')) {
+        localStorage.removeItem('daraDaraFeed');
+        renderFeed();
+      }
+    });
+  }
+
+  fetchCat();
+  renderFeed();
+</script>
+
+</body>
+</html>
